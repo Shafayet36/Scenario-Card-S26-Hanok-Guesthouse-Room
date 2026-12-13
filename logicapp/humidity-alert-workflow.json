@@ -1,1 +1,114 @@
+{
+  "definition": {
+    "metadata": {
+      "notes": {}
+    },
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "triggers": {
+      "When_a_resource_event_occurs": {
+        "splitOn": "@triggerBody()",
+        "type": "ApiConnectionWebhook",
+        "inputs": {
+          "host": {
+            "connection": {
+              "name": "@parameters('$connections')['azureeventgrid']['connectionId']"
+            }
+          },
+          "body": {
+            "properties": {
+              "topic": "/subscriptions/YOUR_SUBSCRIPTION_ID/resourceGroups/ShafayetCC/providers/Microsoft.Devices/IotHubs/ShafayetIOT",
+              "destination": {
+                "endpointType": "webhook",
+                "properties": {
+                  "endpointUrl": "@listCallbackUrl()"
+                }
+              },
+              "filter": {
+                "includedEventTypes": [
+                  "Microsoft.Devices.DeviceTelemetry"
+                ]
+              }
+            }
+          },
+          "path": "/subscriptions/@{encodeURIComponent('YOUR_SUBSCRIPTION_ID')}/providers/@{encodeURIComponent('Microsoft.Devices.IoTHubs')}/resource/eventSubscriptions",
+          "queries": {
+            "x-ms-api-version": "2017-09-15-preview"
+          }
+        }
+      }
+    },
+    "actions": {
+      "Condition": {
+        "actions": {
+          "Send_an_email_(V2)": {
+            "type": "ApiConnection",
+            "inputs": {
+              "host": {
+                "connection": {
+                  "name": "@parameters('$connections')['outlook']['connectionId']"
+                }
+              },
+              "method": "post",
+              "body": {
+                "To": "YOUR_EMAIL_ADDRESS",
+                "Subject": "@concat('[S26] Hanok Alert: ', string(triggerBody()?['data']?['body']?['temperature']), 'C, ', string(triggerBody()?['data']?['body']?['humidity']), '%')",
+                "Body": "<p>S26 - Hanok Guesthouse, Gyeongju<br><br>HUMIDITY ALERT!<br><br>Device ID: s26-2026512845<br>Scenario: S26<br><br>Temperature: @{triggerBody()?['data']?['body']?['temperature']} °C<br>Humidity: @{triggerBody()?['data']?['body']?['humidity']} %<br>Message Count: @{triggerBody()?['data']?['body']?['msgCount']}<br><br>Timestamp: @{string(triggerBody()?['data']?['body']?['timestamp'])}<br><br>KST: @{convertTimeZone(addSeconds('1970-01-01T00:00:00Z', int(triggerBody()?['data']?['body']?['timestamp'])), 'UTC', 'Korea Standard Time', 'yyyy-MM-dd HH:mm:ss')}<br><br>Humidity is outside the safe range (35%-70%). Please check the room environment.</p>",
+                "Importance": "Normal"
+              },
+              "path": "/v2/Mail"
+            }
+          }
+        },
+        "runAfter": {},
+        "else": {
+          "actions": {}
+        },
+        "expression": {
+          "or": [
+            {
+              "less": [
+                "@float(string(triggerBody()?['data']?['body']?['humidity']))",
+                35
+              ]
+            },
+            {
+              "greater": [
+                "@float(string(triggerBody()?['data']?['body']?['humidity']))",
+                70
+              ]
+            }
+          ]
+        },
+        "type": "If"
+      }
+    },
+    "outputs": {},
+    "parameters": {
+      "$connections": {
+        "type": "Object",
+        "defaultValue": {}
+      }
+    }
+  },
+  "parameters": {
+    "$connections": {
+      "type": "Object",
+      "value": {
+        "azureeventgrid": {
+          "id": "/subscriptions/YOUR_SUBSCRIPTION_ID/providers/Microsoft.Web/locations/koreacentral/managedApis/azureeventgrid",
+          "connectionId": "/subscriptions/YOUR_SUBSCRIPTION_ID/resourceGroups/ShafayetCC/providers/Microsoft.Web/connections/azureeventgrid",
+          "connectionName": "azureeventgrid",
+          "connectionProperties": {}
+        },
+        "outlook": {
+          "id": "/subscriptions/YOUR_SUBSCRIPTION_ID/providers/Microsoft.Web/locations/koreacentral/managedApis/outlook",
+          "connectionId": "/subscriptions/YOUR_SUBSCRIPTION_ID/resourceGroups/ShafayetCC/providers/Microsoft.Web/connections/outlook",
+          "connectionName": "outlook",
+          "connectionProperties": {}
+        }
+      }
+    }
+  }
+}
 
