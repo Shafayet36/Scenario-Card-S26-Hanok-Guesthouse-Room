@@ -1,1 +1,71 @@
 
+{
+  "definition": {
+    "metadata": {
+      "notes": {}
+    },
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "triggers": {
+      "When_an_HTTP_request_is_received": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "deviceId": { "type": "string" },
+              "scenario": { "type": "string" },
+              "alertType": { "type": "string" },
+              "message": { "type": "string" },
+              "lastReceived": { "type": "string" },
+              "checkedAt": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "Send_an_email_(V2)": {
+        "runAfter": {},
+        "type": "ApiConnection",
+        "inputs": {
+          "host": {
+            "connection": {
+              "name": "@parameters('$connections')['outlook']['connectionId']"
+            }
+          },
+          "method": "post",
+          "body": {
+            "To": "YOUR_EMAIL_ADDRESS",
+            "Subject": "[S26] Hanok Alert: Silent Device",
+            "Body": "<p>SILENT DEVICE ALERT - Scenario S26<br><br>Customer: Hanok Guesthouse, Gyeongju<br><br>Device ID: @{triggerBody()?['deviceId']}<br><br>Alert: @{triggerBody()?['message']}<br><br>Last telemetry received (KST): @{convertTimeZone(triggerBody()?['lastReceived'], 'UTC', 'Korea Standard Time', 'yyyy-MM-dd HH:mm:ss')}<br><br>Alert checked at (KST): @{convertTimeZone(triggerBody()?['checkedAt'], 'UTC', 'Korea Standard Time', 'yyyy-MM-dd HH:mm:ss')}<br><br>Please check the ESP32-S3 device and its network connection.</p>",
+            "Importance": "Normal"
+          },
+          "path": "/v2/Mail"
+        }
+      }
+    },
+    "outputs": {},
+    "parameters": {
+      "$connections": {
+        "type": "Object",
+        "defaultValue": {}
+      }
+    }
+  },
+  "parameters": {
+    "$connections": {
+      "type": "Object",
+      "value": {
+        "outlook": {
+          "id": "/subscriptions/YOUR_SUBSCRIPTION_ID/providers/Microsoft.Web/locations/koreacentral/managedApis/outlook",
+          "connectionId": "/subscriptions/YOUR_SUBSCRIPTION_ID/resourceGroups/ShafayetCC/providers/Microsoft.Web/connections/outlook",
+          "connectionName": "outlook",
+          "connectionProperties": {}
+        }
+      }
+    }
+  }
+}
+
