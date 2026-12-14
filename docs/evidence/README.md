@@ -11,3 +11,5 @@ Evidence includes:
 - Humidity alert email
 - Silent device alert email
 - Azure Blob Storage archive
+- Extension Working
+- Cost Management 
