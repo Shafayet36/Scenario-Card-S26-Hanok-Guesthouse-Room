@@ -1,0 +1,59 @@
+# Node.js dependencies
+node_modules/
+
+# Local Azure Functions settings
+local.settings.json
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Azure credentials and keys
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.crt
+
+# Secret and credential files
+secrets/
+credentials/
+*.secret
+*.credentials
+
+# Azure publishing profiles
+*.PublishSettings
+*.publishsettings
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# Build and deployment output
+dist/
+build/
+out/
+.artifacts/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python cache (if applicable)
+__pycache__/
+*.py[cod]
+
+# Temporary files
+*.tmp
+*.bak
+*.temp
