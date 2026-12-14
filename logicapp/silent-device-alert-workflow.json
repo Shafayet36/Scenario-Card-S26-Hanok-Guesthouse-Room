@@ -60,7 +60,7 @@
       "value": {
         "outlook": {
           "id": "/subscriptions/YOUR_SUBSCRIPTION_ID/providers/Microsoft.Web/locations/koreacentral/managedApis/outlook",
-          "connectionId": "/subscriptions/YOUR_SUBSCRIPTION_ID/resourceGroups/ShafayetCC/providers/Microsoft.Web/connections/outlook",
+          "connectionId": "/subscriptions/YOUR_SUBSCRIPTION_ID/resourceGroups/",
           "connectionName": "outlook",
           "connectionProperties": {}
         }
