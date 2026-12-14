@@ -1,0 +1,119 @@
+
+const { app } = require("@azure/functions");
+const { CosmosClient } = require("@azure/cosmos");
+
+const DEVICE_ID = "s26-2026512845";
+const SILENCE_LIMIT_MS = 10 * 60 * 1000;
+
+app.timer("silentDeviceAlert", {
+    schedule: "0 */1 * * * *",
+
+    handler: async (myTimer, context) => {
+        const connectionString = process.env.CosmosDbConnection;
+        const logicAppUrl = process.env.SILENT_ALERT_LOGIC_APP_URL;
+
+        if (!connectionString) {
+            throw new Error("CosmosDbConnection is missing");
+        }
+
+        const client = new CosmosClient(connectionString);
+        const container = client
+            .database("iotdb")
+            .container("telemetry");
+
+        // Find latest actual telemetry, excluding alert-state documents
+        const { resources } = await container.items.query({
+            query: `
+                SELECT TOP 1 c.deviceId, c.receivedAt, c._ts
+                FROM c
+                WHERE c.deviceId = @deviceId
+                AND (
+                    NOT IS_DEFINED(c.docType)
+                    OR c.docType != "silentAlertState"
+                )
+                ORDER BY c._ts DESC
+            `,
+            parameters: [
+                { name: "@deviceId", value: DEVICE_ID }
+            ]
+        }).fetchAll();
+
+        let lastReceived = null;
+
+        if (resources.length > 0) {
+            const latest = resources[0];
+            lastReceived = latest.receivedAt
+                ? new Date(latest.receivedAt).getTime()
+                : latest._ts * 1000;
+        }
+
+        const silent =
+            lastReceived === null ||
+            Date.now() - lastReceived >= SILENCE_LIMIT_MS;
+
+        // Store state in the existing telemetry container
+        const stateId = `silent-state-${DEVICE_ID}`;
+
+        let state = {
+            id: stateId,
+            deviceId: DEVICE_ID,
+            docType: "silentAlertState",
+            alertActive: false
+        };
+
+        try {
+            const result = await container
+                .item(stateId, DEVICE_ID)
+                .read();
+
+            if (result.resource) {
+                state = result.resource;
+            }
+        } catch (error) {
+            if (error.code !== 404) throw error;
+        }
+
+        if (silent && !state.alertActive) {
+            if (!logicAppUrl) {
+                throw new Error("SILENT_ALERT_LOGIC_APP_URL is missing");
+            }
+
+            const response = await fetch(logicAppUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    deviceId: DEVICE_ID,
+                    scenario: "S26",
+                    alertType: "SILENT_DEVICE",
+                    message: "No telemetry received for 10 minutes",
+                    lastReceived: lastReceived
+                        ? new Date(lastReceived).toISOString()
+                        : "No telemetry found",
+                    checkedAt: new Date().toISOString()
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Logic App failed: ${response.status}`);
+            }
+
+            state.alertActive = true;
+            context.log("Silent device email alert sent");
+        }
+
+        if (!silent && state.alertActive) {
+            state.alertActive = false;
+            context.log("Device telemetry resumed");
+        }
+
+        state.checkedAt = new Date().toISOString();
+
+        await container.items.upsert(state);
+
+        context.log(silent
+            ? "Device is silent"
+            : "Device telemetry is active");
+    }
+});
