@@ -185,7 +185,7 @@ This extension was selected because historical data visualization helps the cust
 
 ## 7. Demo Video
 
-**Demo Video Link:** [Insert unlisted YouTube or Google Drive link]
+**Demo Video Link:** [https://drive.google.com/file/d/1d80Zpf4sP29DHewobPzPthiYBxvmXaxT/view?usp=sharing]
 
 The demonstration video is no longer than five minutes and shows:
 
@@ -198,7 +198,7 @@ The demonstration video is no longer than five minutes and shows:
 7. Humidity alert email notification.
 8. Silent-device alert notification.
 
-The video serves as a backup demonstration in case the live system demonstration fails during the examination.
+
 
 ## 8. Evidence Screenshots
 
