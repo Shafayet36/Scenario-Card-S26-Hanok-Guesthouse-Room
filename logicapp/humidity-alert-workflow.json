@@ -17,7 +17,7 @@
           },
           "body": {
             "properties": {
-              "topic": "/subscriptions/YOUR_SUBSCRIPTION_ID/resourceGroups/ShafayetCC/providers/Microsoft.Devices/IotHubs/ShafayetIOT",
+              "topic": "/subscriptions/YOUR_SUBSCRIPTION_ID/",
               "destination": {
                 "endpointType": "webhook",
                 "properties": {
@@ -53,7 +53,7 @@
               "body": {
                 "To": "YOUR_EMAIL_ADDRESS",
                 "Subject": "@concat('[S26] Hanok Alert: ', string(triggerBody()?['data']?['body']?['temperature']), 'C, ', string(triggerBody()?['data']?['body']?['humidity']), '%')",
-                "Body": "<p>S26 - Hanok Guesthouse, Gyeongju<br><br>HUMIDITY ALERT!<br><br>Device ID: s26-2026512845<br>Scenario: S26<br><br>Temperature: @{triggerBody()?['data']?['body']?['temperature']} °C<br>Humidity: @{triggerBody()?['data']?['body']?['humidity']} %<br>Message Count: @{triggerBody()?['data']?['body']?['msgCount']}<br><br>Timestamp: @{string(triggerBody()?['data']?['body']?['timestamp'])}<br><br>KST: @{convertTimeZone(addSeconds('1970-01-01T00:00:00Z', int(triggerBody()?['data']?['body']?['timestamp'])), 'UTC', 'Korea Standard Time', 'yyyy-MM-dd HH:mm:ss')}<br><br>Humidity is outside the safe range (35%-70%). Please check the room environment.</p>",
+                "Body": "<p>S26 - Hanok Guesthouse, Gyeongju<br><br>HUMIDITY ALERT!<br><br>Device ID: Paste your Device id<br>Scenario: S26<br><br>Temperature: @{triggerBody()?['data']?['body']?['temperature']} °C<br>Humidity: @{triggerBody()?['data']?['body']?['humidity']} %<br>Message Count: @{triggerBody()?['data']?['body']?['msgCount']}<br><br>Timestamp: @{string(triggerBody()?['data']?['body']?['timestamp'])}<br><br>KST: @{convertTimeZone(addSeconds('1970-01-01T00:00:00Z', int(triggerBody()?['data']?['body']?['timestamp'])), 'UTC', 'Korea Standard Time', 'yyyy-MM-dd HH:mm:ss')}<br><br>Humidity is outside the safe range (35%-70%). Please check the room environment.</p>",
                 "Importance": "Normal"
               },
               "path": "/v2/Mail"
@@ -97,13 +97,13 @@
       "value": {
         "azureeventgrid": {
           "id": "/subscriptions/YOUR_SUBSCRIPTION_ID/providers/Microsoft.Web/locations/koreacentral/managedApis/azureeventgrid",
-          "connectionId": "/subscriptions/YOUR_SUBSCRIPTION_ID/resourceGroups/ShafayetCC/providers/Microsoft.Web/connections/azureeventgrid",
+          "connectionId": "/subscriptions/YOUR_SUBSCRIPTION_ID/resourceGroups?",
           "connectionName": "azureeventgrid",
           "connectionProperties": {}
         },
         "outlook": {
           "id": "/subscriptions/YOUR_SUBSCRIPTION_ID/providers/Microsoft.Web/locations/koreacentral/managedApis/outlook",
-          "connectionId": "/subscriptions/YOUR_SUBSCRIPTION_ID/resourceGroups/ShafayetCC/providers/Microsoft.Web/connections/outlook",
+          "connectionId": "/subscriptions/YOUR_SUBSCRIPTION_ID/resourceGroups/",
           "connectionName": "outlook",
           "connectionProperties": {}
         }
